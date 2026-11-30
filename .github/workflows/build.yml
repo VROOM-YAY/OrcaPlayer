@@ -25,7 +25,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
       - run: npm ci
-      - run: npm run dist
+      - run: npm run dist -- --publish never
       - run: node scripts/check-size.mjs "dist/OrcaPlayer Setup.exe"
       - uses: actions/upload-artifact@v4
         with: { name: OrcaPlayer-windows, path: dist/OrcaPlayer Setup.exe }

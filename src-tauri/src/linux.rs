@@ -12,6 +12,6 @@ pub fn setup_webview(window: &WebviewWindow) {
             s.set_media_playback_requires_user_gesture(false);
         }
         // No browser context menu (Reload, Back...).
-        view.connect_context_menu(|_, _, _| true);
+        view.connect_context_menu(|_, _, _, _| true);
     });
 }
