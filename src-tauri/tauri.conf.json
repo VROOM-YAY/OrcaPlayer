@@ -1,0 +1,105 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OrcaPlayer",
+  "version": "../package.json",
+  "identifier": "app.orcaplayer.player",
+  "build": {
+    "frontendDist": "../src/renderer"
+  },
+  "app": {
+    "windows": [],
+    "withGlobalTauri": false,
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb",
+      "rpm",
+      "dmg"
+    ],
+    "publisher": "OrcaPlayer",
+    "copyright": "OrcaPlayer",
+    "category": "Video",
+    "shortDescription": "OrcaPlayer media player",
+    "longDescription": "A black and white media player that plays almost anything. Uses FFmpeg (GPL).",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "mp4",
+          "mkv",
+          "avi",
+          "mov",
+          "webm",
+          "wmv",
+          "flv",
+          "m4v",
+          "ts",
+          "mpg",
+          "mpeg"
+        ],
+        "name": "Video",
+        "role": "Viewer",
+        "mimeType": "video/mp4"
+      },
+      {
+        "ext": [
+          "mp3",
+          "flac",
+          "wav",
+          "m4a",
+          "ogg",
+          "opus",
+          "aac",
+          "wma"
+        ],
+        "name": "Audio",
+        "role": "Viewer",
+        "mimeType": "audio/mpeg"
+      }
+    ],
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/lib/orcaplayer/webkit-check.sh": "linux/webkit-check.sh",
+          "/usr/lib/orcaplayer/ffmpeg": "binaries/ffmpeg",
+          "/usr/lib/orcaplayer/ffprobe": "binaries/ffprobe"
+        },
+        "desktopTemplate": "linux/orcaplayer.desktop",
+        "depends": [
+          "gstreamer1.0-plugins-good",
+          "gstreamer1.0-plugins-bad",
+          "gstreamer1.0-libav"
+        ]
+      },
+      "rpm": {
+        "files": {
+          "/usr/lib/orcaplayer/webkit-check.sh": "linux/webkit-check.sh",
+          "/usr/lib/orcaplayer/ffmpeg": "binaries/ffmpeg",
+          "/usr/lib/orcaplayer/ffprobe": "binaries/ffprobe"
+        },
+        "desktopTemplate": "linux/orcaplayer.desktop",
+        "depends": [
+          "gstreamer1-plugins-good",
+          "gstreamer1-plugins-bad-free"
+        ]
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "files": {
+        "MacOS/ffmpeg": "binaries/ffmpeg",
+        "MacOS/ffprobe": "binaries/ffprobe"
+      }
+    }
+  }
+}

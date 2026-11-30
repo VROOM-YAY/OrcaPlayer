@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://127.0.0.1:*; media-src 'self' blob: http://127.0.0.1:*; connect-src http://127.0.0.1:*">
+<title>OrcaPlayer</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-home">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V7.500a4 4 0 0 1 7.700-1.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15a1 1 0 0 0 1.500.86l12.500-7.500a1 1 0 0 0 0-1.720L8.500 3.640A1 1 0 0 0 7 4.500z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4.500" height="16" rx="1"/><rect x="13.500" y="4" width="4.500" height="16" rx="1"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.500"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 5.500v13a1 1 0 0 1-1.550.83L8 13v5a1 1 0 0 1-2 0V6a1 1 0 0 1 2 0v5l9.450-6.330A1 1 0 0 1 19 5.500z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5.500v13a1 1 0 0 0 1.550.83L16 13v5a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v5L6.550 4.670A1 1 0 0 0 5 5.500z"/></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.500v5a1 1 0 0 0 1 1h3l4.300 3.600a1 1 0 0 0 1.700-.8V5.700a1 1 0 0 0-1.700-.8L8 8.500H5a1 1 0 0 0-1 1z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5a1 1 0 0 0 1 1h3l4.300 3.600a1 1 0 0 0 1.700-.8V5.700a1 1 0 0 0-1.700-.8L8 8.500H5a1 1 0 0 0-1 1z"/><path d="m17 9.500 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-max" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.500" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-restore" viewBox="0 0 24 24"><rect x="5" y="9" width="10" height="10" rx="1.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9V6.500A1.500 1.500 0 0 1 10.500 5H17.500A1.500 1.500 0 0 1 19 6.500V13.500A1.500 1.500 0 0 1 17.500 15H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<main id="stage">
+  <video id="video" playsinline></video>
+  <canvas id="viz"></canvas>
+  <img id="art" alt="">
+  <div id="subs" aria-live="off"></div>
+  <div id="spinner"><img src="assets/orca.png" alt=""></div>
+  <div id="osd" role="status"></div>
+  <div id="play-flash" aria-hidden="true"><svg><use id="play-flash-icon" href="#i-pause"/></svg></div>
+  <div class="skip-ripple" id="skip-back" aria-hidden="true"><div class="skip-inner"><span class="arrows"><i></i><i></i><i></i></span><span class="skip-text"></span></div></div>
+  <div class="skip-ripple" id="skip-fwd" aria-hidden="true"><div class="skip-inner"><span class="arrows"><i></i><i></i><i></i></span><span class="skip-text"></span></div></div>
+
+  <section id="home">
+    <div class="home-inner">
+      <img class="home-logo" src="assets/orca.png" alt="OrcaPlayer logo">
+      <h1>OrcaPlayer</h1>
+      <p class="tagline">Drop anything here to play it.</p>
+      <div class="home-actions">
+        <button class="big primary" data-action="open-files">Open files</button>
+        <button class="big" data-action="open-folder">Open a folder</button>
+        <button class="big" data-action="open-url">Play from a link</button>
+      </div>
+      <div id="recents-wrap" hidden>
+        <h2>Recently played</h2>
+        <ul id="recents"></ul>
+      </div>
+    </div>
+    <svg class="waves" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70c100-40 200-40 300 0s200 40 300 0 200-40 300 0 200 40 300 0v50H0z"/></svg>
+  </section>
+
+  <div id="drop-hint"><span>Drop to play</span></div>
+</main>
+
+<header id="titlebar">
+  <img class="logo" src="assets/orca.png" alt="">
+  <span class="brand">OrcaPlayer</span>
+  <span id="now-title"></span>
+  <div class="win-buttons">
+    <button data-action="minimize" title="Minimize" aria-label="Minimize"><svg><use href="#i-min"/></svg></button>
+    <button data-action="mini" class="mini-exit" title="Back to full size (Ctrl M or Esc)" aria-label="Exit mini player"><svg><use href="#i-expand"/></svg></button>
+    <button data-action="maximize" class="max" title="Maximize" aria-label="Maximize"><svg><use href="#i-max"/></svg></button>
+    <button data-action="quit" class="close" title="Close" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+  </div>
+</header>
+
+<footer id="controls">
+  <div id="seekrow">
+    <span id="t-now" class="time">0:00</span>
+    <div id="seek" role="slider" aria-label="Position" tabindex="-1">
+      <div id="seek-track"><div id="seek-buffer"></div><div id="seek-fill"></div><div id="seek-marks"></div><div id="ab-range" hidden></div></div>
+      <div id="seek-thumb"></div>
+      <div id="seek-tip" hidden></div>
+    </div>
+    <button id="t-end" class="time" data-action="toggle-remaining" title="Switch between total and time left">0:00</button>
+  </div>
+  <div id="buttons">
+    <div class="group">
+      <button class="icon" data-action="prev" title="Previous (P)" aria-label="Previous"><svg><use href="#i-prev"/></svg></button>
+      <button class="icon play" id="btn-play" data-action="play-pause" title="Play or pause (Space)" aria-label="Play or pause"><svg><use id="play-icon" href="#i-play"/></svg></button>
+      <button class="icon" data-action="next" title="Next (N)" aria-label="Next"><svg><use href="#i-next"/></svg></button>
+      <button class="icon" data-action="stop" title="Stop (S)" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>
+    </div>
+    <div class="group volume">
+      <button class="icon" data-action="mute" title="Mute (M)" aria-label="Mute"><svg><use id="vol-icon" href="#i-vol"/></svg></button>
+      <input id="volume" type="range" min="0" max="200" step="1" value="100" aria-label="Volume">
+      <span id="vol-label">100%</span>
+    </div>
+    <div class="group labels">
+      <button class="label" data-panel="queue" title="What's playing next (Q)">Queue</button>
+      <button class="label" data-panel="sound" title="Audio track, equalizer and output">Sound</button>
+      <button class="label" data-panel="picture" title="Shape, colour and rotation">Picture</button>
+      <button class="label" data-panel="subtitles" title="Subtitles (V cycles tracks)">Subtitles</button>
+      <button class="label" id="btn-speed" data-menu="speed" title="Playback speed ([ and ])">1×</button>
+      <button class="icon" data-menu="more" title="More" aria-label="More"><svg><use href="#i-more"/></svg></button>
+      <button class="icon" id="btn-lock" data-action="lock" title="Lock screen: hides everything but the video (K)" aria-label="Lock screen"><svg><use href="#i-lock"/></svg></button>
+      <button class="icon" data-action="fullscreen" title="Full screen (F)" aria-label="Full screen"><svg><use href="#i-full"/></svg></button>
+    </div>
+  </div>
+</footer>
+
+<div id="menu-speed" class="menu" hidden></div>
+<div id="menu-more" class="menu" hidden>
+  <button data-action="snapshot">Save a picture of this frame <kbd>Shift S</kbd></button>
+  <button data-action="ab-loop"><span id="ab-label">Loop a section: set start</span> <kbd>L</kbd></button>
+  <button data-action="frame-step">Next frame <kbd>E</kbd></button>
+  <button data-action="toggle-ontop"><span id="ontop-label">Keep on top of other windows</span> <kbd>T</kbd></button>
+  <button data-action="mini"><span id="mini-label">Mini player</span> <kbd>Ctrl M</kbd></button>
+  <hr>
+  <button data-panel="info">About this media <kbd>I</kbd></button>
+  <button data-panel="convert">Convert to another format</button>
+  <button data-panel="settings">Settings and shortcuts <kbd>?</kbd></button>
+</div>
+
+<aside id="panel" hidden>
+  <div class="panel-head"><h2 id="panel-title"></h2><button class="icon" data-action="close-panel" aria-label="Close panel"><svg><use href="#i-close"/></svg></button></div>
+
+  <section class="pane" data-pane="queue">
+    <div class="row wrap">
+      <button class="chip" data-action="add-files">Add files</button>
+      <button class="chip" data-action="add-folder">Add folder</button>
+      <button class="chip" data-action="open-url">Add link</button>
+    </div>
+    <div class="row wrap">
+      <button class="chip" id="btn-shuffle" data-action="shuffle">Shuffle: off</button>
+      <button class="chip" id="btn-repeat" data-action="repeat">Repeat: off</button>
+      <button class="chip" data-action="save-queue">Save</button>
+      <button class="chip" data-action="clear-queue">Clear</button>
+    </div>
+    <ol id="queue"></ol>
+    <p class="empty" id="queue-empty">Your queue is empty. Add something to play.</p>
+  </section>
+
+  <section class="pane" data-pane="sound">
+    <h3>Audio language or track</h3>
+    <div id="audio-tracks" class="list"></div>
+    <h3>Equalizer</h3>
+    <select id="eq-preset" aria-label="Equalizer preset"></select>
+    <div id="eq"></div>
+    <h3>Extras</h3>
+    <label class="switch"><input type="checkbox" id="leveler"><span>Even out loud and quiet parts</span></label>
+    <label class="field"><span>Delay sound <b id="adelay-label">0 ms</b></span><input id="adelay" type="range" min="0" max="2000" step="50" value="0"></label>
+    <label class="field"><span>Play through</span><select id="audio-out"></select></label>
+  </section>
+
+  <section class="pane" data-pane="picture">
+    <h3>Shape</h3>
+    <div class="seg" id="aspect"></div>
+    <h3>Turn and flip</h3>
+    <div class="row wrap">
+      <button class="chip" data-action="rotate">Turn 90°</button>
+      <button class="chip" data-action="flip-h">Mirror</button>
+      <button class="chip" data-action="flip-v">Upside down</button>
+    </div>
+    <h3>Colour</h3>
+    <div id="picture-sliders"></div>
+    <h3>Look</h3>
+    <div class="seg" id="look"></div>
+    <h3>Extras</h3>
+    <label class="switch"><input type="checkbox" id="deinterlace"><span>Smooth out comb lines (deinterlace)</span></label>
+    <button class="chip wide" data-action="reset-picture">Reset picture</button>
+  </section>
+
+  <section class="pane" data-pane="subtitles">
+    <h3>Show subtitles</h3>
+    <div id="sub-tracks" class="list"></div>
+    <button class="chip wide" data-action="add-subtitle">Add a subtitle file</button>
+    <h3>Adjust</h3>
+    <label class="field"><span>Size <b id="sub-size-label">100%</b></span><input id="sub-size" type="range" min="50" max="250" step="5" value="100"></label>
+    <label class="field"><span>Height from bottom <b id="sub-pos-label">8%</b></span><input id="sub-pos" type="range" min="0" max="40" step="1" value="8"></label>
+    <label class="field"><span>Timing <b id="sub-delay-label">0.0 s</b></span><input id="sub-delay" type="range" min="-10" max="10" step="0.1" value="0"></label>
+    <p class="hint">Subtitles too early? Move Timing right. Too late? Move it left. Keys: G and H.</p>
+  </section>
+
+  <section class="pane" data-pane="info">
+    <dl id="info"></dl>
+  </section>
+
+  <section class="pane" data-pane="convert">
+    <p class="hint">Make a copy of what's playing in another format. The original is left alone.</p>
+    <div class="list">
+      <button class="option" data-convert="mp4"><b>Video (MP4)</b><span>Plays on nearly every phone, TV and computer</span></button>
+      <button class="option" data-convert="mp3"><b>Audio only (MP3)</b><span>Keeps just the sound, small file</span></button>
+      <button class="option" data-convert="flac"><b>Audio only, lossless (FLAC)</b><span>Keeps just the sound, full quality</span></button>
+    </div>
+    <div id="convert-status" hidden>
+      <div class="bar"><div id="convert-fill"></div></div>
+      <p id="convert-text"></p>
+      <button class="chip" data-action="cancel-convert">Cancel</button>
+    </div>
+  </section>
+
+  <section class="pane" data-pane="settings">
+    <h3>Look</h3>
+    <div class="seg" id="theme"></div>
+    <h3>Playback</h3>
+    <label class="switch"><input type="checkbox" id="resume-on"><span>Continue where I left off</span></label>
+    <h3>Keyboard shortcuts</h3>
+    <table id="keys"></table>
+    <h3>About</h3>
+    <p class="hint">OrcaPlayer. Video engine: <span id="about-encoder">checking…</span>. Decoding by FFmpeg.</p>
+  </section>
+</aside>
+
+<div id="modal" hidden>
+  <form id="url-form">
+    <h2>Play from a link</h2>
+    <p class="hint">Paste the address of a video, audio file or live stream.</p>
+    <input id="url-input" type="text" spellcheck="false" placeholder="https://…" aria-label="Link">
+    <div class="row end">
+      <button type="button" class="chip" data-action="close-modal">Cancel</button>
+      <button type="submit" class="chip solid">Play</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast" role="alert" hidden></div>
+
+<div id="lock-shield">
+  <button id="lock-pill"><svg><use id="lock-icon" href="#i-lock"/></svg><span id="lock-text"></span></button>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/subtitles.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

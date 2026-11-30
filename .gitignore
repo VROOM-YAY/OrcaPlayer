@@ -1,0 +1,7 @@
+node_modules/
+dist/
+build/host/
+build/host-obj/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/binaries/

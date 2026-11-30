@@ -1,0 +1,100 @@
+{
+  "name": "orcaplayer",
+  "productName": "OrcaPlayer",
+  "version": "1.1.0",
+  "description": "OrcaPlayer",
+  "main": "scripts/packager-entry.js",
+  "private": true,
+  "author": "OrcaPlayer",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "scripts": {
+    "build:host": "node scripts/build-host.js",
+    "start": "tauri dev",
+    "test:media": "node test/make-media.js",
+    "test": "node scripts/build-host.js && node test/e2e.js",
+    "icon": "electron scripts/make-icon.js",
+    "dist": "node scripts/build-host.js && electron-builder --win",
+    "test:extras": "node scripts/build-host.js && node test/extras.js",
+    "dist:linux": "node scripts/stage-ffmpeg.js && tauri build --bundles deb,rpm",
+    "dist:mac": "node scripts/stage-ffmpeg.js && tauri build --bundles dmg",
+    "tauri": "tauri"
+  },
+  "build": {
+    "appId": "app.orcaplayer.player",
+    "productName": "OrcaPlayer",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "package.json",
+      "scripts/packager-entry.js"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "artifactBuildStarted": "build/nsis-hook.js",
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "uninstallDisplayName": "OrcaPlayer",
+      "artifactName": "OrcaPlayer Setup.exe",
+      "include": "build/installer.nsh",
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp"
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "mp4",
+          "mkv",
+          "avi",
+          "mov",
+          "webm",
+          "wmv",
+          "flv",
+          "m4v",
+          "ts",
+          "mpg",
+          "mpeg"
+        ],
+        "name": "Video",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "mp3",
+          "flac",
+          "wav",
+          "m4a",
+          "ogg",
+          "opus",
+          "aac",
+          "wma"
+        ],
+        "name": "Audio",
+        "role": "Viewer"
+      }
+    ],
+    "compression": "maximum",
+    "afterSign": "build/replace-electron.js"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.4",
+    "electron": "^45.2.3",
+    "electron-builder": "^26.18.0",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "playwright-core": "^1.65.0"
+  },
+  "allowScripts": {
+    "ffmpeg-static@5.3.0": true,
+    "electron-winstaller@5.4.0": true
+  }
+}
