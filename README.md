@@ -135,5 +135,7 @@ npm run test:extras  # conversion, links, section loop, deinterlace, mini player
 
 ## Licensing
 
-OrcaPlayer's own code has no licence chosen yet. The bundled FFmpeg build is GPL, so anyone
-distributing OrcaPlayer must follow FFmpeg's licence terms.
+OrcaPlayer's own code is MIT — see [LICENSE](LICENSE).
+
+The bundled FFmpeg build is GPL, so anyone distributing OrcaPlayer must follow FFmpeg's licence
+terms as well.
