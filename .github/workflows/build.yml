@@ -57,30 +57,31 @@ jobs:
 
   macos:
     # Intel image on purpose: the arm64 (macos-latest / macos-15) pool queues for a long time
-    # and the job is cancelled before it starts. macos-15-intel is picked up right away and can
-    # still cross-compile both slices, so the .dmg stays universal.
+    # and the job is cancelled before it starts. macos-15-intel is picked up right away and
+    # cross-builds both chips, one .dmg per chip (each carries its own FFmpeg).
     runs-on: macos-15-intel
-    strategy:
-      matrix:
-        include:
-          - { arch: arm64, target: aarch64-apple-darwin }
-          - { arch: x64, target: x86_64-apple-darwin }
-    env:
-      npm_config_arch: ${{ matrix.arch }}   # FFmpeg for this chip
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: dtolnay/rust-toolchain@stable
-        with: { targets: '${{ matrix.target }}' }
+        with: { targets: 'aarch64-apple-darwin,x86_64-apple-darwin' }
       - uses: Swatinem/rust-cache@v2
-        with: { workspaces: src-tauri, key: '${{ matrix.target }}' }
-      - run: npm ci
-      - run: npm run dist:mac -- --target ${{ matrix.target }}
-      - run: node scripts/check-size.mjs src-tauri/target/${{ matrix.target }}/release/bundle/dmg
+        with: { workspaces: src-tauri }
+      - name: Build for Apple Silicon
+        env: { npm_config_arch: arm64 }   # FFmpeg for this chip
+        run: |
+          npm ci
+          npm run dist:mac -- --target aarch64-apple-darwin
+          node scripts/check-size.mjs src-tauri/target/aarch64-apple-darwin/release/bundle/dmg
+      - name: Build for Intel
+        env: { npm_config_arch: x64 }   # FFmpeg for this chip
+        run: |
+          npm ci
+          npm run dist:mac -- --target x86_64-apple-darwin
+          node scripts/check-size.mjs src-tauri/target/x86_64-apple-darwin/release/bundle/dmg
       - uses: actions/upload-artifact@v4
-        with: { name: 'OrcaPlayer-macos-${{ matrix.arch }}', path: 'src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg' }
-
+        with: { name: OrcaPlayer-macos, path: 'src-tauri/target/*/release/bundle/dmg/*.dmg' }
   release:
     needs: [windows, linux, macos]
     runs-on: ubuntu-latest
